@@ -1,0 +1,4 @@
+PySide6-Essentials==6.8.3
+shiboken6==6.8.3
+python-vlc==3.0.21203
+pywin32==311; sys_platform == "win32"

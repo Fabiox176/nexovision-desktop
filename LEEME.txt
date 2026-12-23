@@ -1,0 +1,35 @@
+NexoVision Desktop 1.0.0-rc.2   |   Windows x64   |   ES / EN
+
+VERSIÓN DE PRUEBA · SIN FIRMA DIGITAL
+1. Extraé el ZIP completo en una carpeta de tu usuario.
+2. Instalador: ejecutá NexoVision-1.0.0-rc.2-Setup-x64.exe y abrí NexoVision
+   desde Inicio. Portable: abrí NexoVision.exe sin moverlo de su carpeta.
+   Las dos opciones incluyen LibVLC y comparten el perfil del usuario.
+3. Si se detecta un perfil anterior de TapoVision, podés copiar los datos
+   de conexión con tu aprobación. El original se conserva. Si faltan
+   accesos, completá de nuevo el usuario y la clave local de cada equipo.
+4. En Conectar elegí el perfil, la dirección IPv4 privada y el puerto RTSP
+   (habitualmente 554). Para una cámara Tapo usá su cuenta de cámara.
+   En un grabador elegí también el canal. Si el video se corta, probá Liviana.
+5. Buscar ONVIF es opcional. Elegí la placa de red y pulsá Buscar.
+   Comprobá la IP antes de usarla. Si no aparece, ingresala manualmente.
+6. La ruta personalizada queda en texto claro. Nunca pegues claves ni tokens.
+   Recordar en Windows guarda el acceso después de recibir video.
+7. Doble clic amplía. F11 muestra solo video. Esc vuelve y M silencia.
+   El menú de tres puntos muestra el diagnóstico. No se graba video.
+
+Desinstalar conserva el perfil. Para borrar tus datos, cerrá la aplicación,
+eliminá %LOCALAPPDATA%\NexoVision y quitá las entradas NexoVision/Cam
+del Administrador de credenciales de Windows. Revisá también tus capturas.
+Usá equipos propios o autorizados en una red de confianza.
+
+UNSIGNED PREVIEW
+Extract the whole ZIP. Run Setup for a per-user installation, or start
+NexoVision.exe in the portable folder. Both share the same Windows profile
+and include LibVLC. Importing previous settings is optional.
+Click EN to switch languages. Choose Connect, select a profile, enter a
+private IPv4 address, RTSP port and device credentials. Check the channel
+on a recorder. Verify any ONVIF result manually. Never put passwords or
+tokens in the path. Double-click to expand, F11 for video only, Esc to
+return, M to mute. Use authorized devices on a trusted network only.
+Uninstall keeps settings. See app/README.md and app/THIRD_PARTY.md.

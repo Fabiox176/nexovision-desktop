@@ -1,0 +1,130 @@
+"""Assemble the Windows directory from verified, unmodified upstream archives."""
+import argparse
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+from zipfile import ZipFile
+from hashlib import sha256
+
+ROOT = Path(__file__).resolve().parent
+
+
+def extract(archive, out, wanted):
+    with ZipFile(archive) as z:
+        for path in z.namelist():
+            if wanted(path):
+                z.extract(path, out)
+
+
+# Avoid including local test media, preferences or scratch files by accident.
+APP_FILES = (
+    "visual.py", "windows_icon.py", "windows.rc", "setup.nsi", "tests/test_desktop.py",
+    "tests/smoke_grid.py", "docs/validation.md", "sources.py", "language.py", "discovery.py",
+    "main.py", "config.py", "playback.py", "ui.py", "launcher.c", "package_portable.py",
+    "README.md", "CHANGELOG.md", "checksums.txt", "requirements.txt", ".gitignore", "LEEME.txt",
+    "tests/__init__.py", "tests/test_core.py", "tests/smoke_video.py", "tests/test_audit.py",
+    "tests/benchmark.py", "licenses/GPL-3.txt", "licenses/LGPL-3.txt",
+    "docs/visor-demo.png", "THIRD_PARTY.md", "tests/test_nexo.py", "download.py",
+)
+
+
+def copy_app(root, app):
+    for name in APP_FILES:
+        target = app / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / name, target)
+
+
+def build(cache, out, zig):
+    if out.exists():
+        raise FileExistsError("Usá una carpeta nueva para la salida.")
+    runtime = out / "runtime"
+    app = out / "app"
+    app.mkdir(parents=True)
+    for row in (ROOT / "checksums.txt").read_text().splitlines():
+        digest, name = row.split()
+        if sha256((cache / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(name)
+    extract(cache / "python-3.12.10-embed-amd64.zip", runtime, lambda f: True)
+    (runtime / "python312._pth").write_text("python312.zip\n.\n../app\nimport site\n", encoding="ascii")
+    for wheel in ("PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+                  "shiboken6-6.8.3-cp39-abi3-win_amd64.whl"):
+        def required(f):
+            name = Path(f).name
+            return (".dist-info/" in f and name in ("METADATA", "LicenseRef-Qt-Commercial.txt")
+                    or f.startswith("shiboken6/") and f.endswith((".py", ".pyd", ".dll"))
+                    or f.startswith("PySide6/support/") and f.endswith(".py")
+                    or f.startswith("PySide6/plugins/platforms/") and name in ("qwindows.dll", "qoffscreen.dll")
+                    or Path(f).parent == Path("PySide6") and
+                    (name.endswith(".py") or name.startswith(("msvcp", "vcruntime", "concrt"))
+                     or name in ("QtNetwork.pyd", "Qt6Network.dll", "QtSvg.pyd", "Qt6Svg.dll", "QtCore.pyd", "QtGui.pyd", "QtWidgets.pyd", "pyside6.abi3.dll",
+                                 "Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll")))
+        extract(cache / wheel, runtime, required)
+    extract(cache / "python_vlc-3.0.21203-py3-none-any.whl", runtime, lambda f: True)
+    with ZipFile(cache / "pywin32-311-cp312-cp312-win_amd64.whl") as z:
+        for f in ("win32/win32cred.pyd", "pywin32_system32/pywintypes312.dll",
+                  "win32/_win32sysloader.pyd", "win32/lib/pywintypes.py", "win32/license.txt"):
+            name = "pywin32-license.txt" if f.endswith(".txt") else Path(f).name
+            (runtime / name).write_bytes(z.read(f))
+    engine = out / "engine"
+    with ZipFile(cache / "vlc-3.0.24-win64.zip") as z:
+        for item in z.namelist():
+            name = item.removeprefix("vlc-3.0.24/")
+            if name in {"libvlc.dll", "libvlccore.dll", "COPYING.txt", "AUTHORS.txt",
+                        "NEWS.txt", "README.txt", "THANKS.txt"} or (
+                    name.startswith("plugins/") and name.endswith(".dll")
+                    and not name.startswith(("plugins/gui/", "plugins/visualization/"))):
+                dest = engine / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(z.read(item))
+    for plugin in ("access/liblive555", "codec/libavcodec", "keystore/libmemory_keystore"):
+        if not (engine / "plugins" / (plugin + "_plugin.dll")).is_file():
+            raise FileNotFoundError(plugin)
+    copy_app(ROOT, app)
+    shutil.copy2(ROOT / "LEEME.txt", out)
+    with tempfile.TemporaryDirectory() as temp:
+        work = Path(temp)
+        make_icon(work)
+        shutil.copy2(ROOT / "windows.rc", work)
+        subprocess.run([zig, "rc", "windows.rc", "app.res"], cwd=work, check=True)
+        subprocess.run([zig, "cc", "-target", "x86_64-windows-gnu", "-O2", "-s", "-municode",
+                        "-Wl,--subsystem,windows", str(ROOT / "launcher.c"), str(work / "app.res"),
+                        "-luser32", "-o", str(out / "NexoVision.exe")], check=True)
+
+
+def make_icon(work):
+    subprocess.run([sys.executable, "-B", str(ROOT / "windows_icon.py"),
+                    str(work / "NexoVision.ico")], check=True)
+
+
+def build_installer(out, makensis):
+    # Work on a private copy of a fresh build and delete only listed files on uninstall.
+    with tempfile.TemporaryDirectory() as temp:
+        work = Path(temp)
+        payload = work / "payload"
+        shutil.copytree(out, payload)
+        make_icon(work)
+        shutil.copy2(ROOT / "setup.nsi", work)
+        files = sorted(payload.rglob("*"), key=lambda p: len(p.parts), reverse=True)
+        with (work / "remove-files.nsh").open("w", encoding="utf-8") as script:
+            for item in files:
+                relative = str(item.relative_to(payload)).replace("/", chr(92))
+                action = "RMDir" if item.is_dir() else "Delete"
+                print(f'{action} "$INSTDIR{chr(92)}{relative}"', file=script)
+        subprocess.run([makensis, "-V2", "setup.nsi"], cwd=work, check=True)
+        installer, = work.glob("*-Setup-x64.exe")
+        shutil.copy2(installer, out.parent / installer.name)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("downloads", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--zig", default="zig")
+    parser.add_argument("--makensis", help="NSIS 3 compiler, optional")
+    opts = parser.parse_args()
+    build(opts.downloads, opts.output, opts.zig)
+    if opts.makensis:
+        build_installer(opts.output, opts.makensis)
