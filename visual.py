@@ -28,6 +28,10 @@ QPushButton#primary:hover { background:#8cead8; }
 QPushButton#primary:disabled { color:#76969a; background:#1d353d; border-color:#26414e; }
 QPushButton#plain:checked { color:#8ff2dc; background:#133a38; }
 QCheckBox { spacing:8px; }
+QCheckBox::indicator { width:14px; height:14px; background:#101925; border:1px solid #7991ad; border-radius:4px; }
+QCheckBox::indicator:checked { background:#59dfc6; border:2px solid #2f8e80; width:12px; height:12px; }
+QCheckBox::indicator:disabled { background:#1c293a; border-color:#354357; }
+QCheckBox:disabled { color:#8393a8; }
 QToolTip,QMenu { color:#e5edf6; background:#1b293b; border:1px solid #34455e; padding:5px; }
 QMenu::item { padding:8px 25px 8px 10px; }
 QMenu::item:selected { background:#314860; }

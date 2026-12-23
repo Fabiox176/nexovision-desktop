@@ -1,8 +1,9 @@
-NexoVision Desktop 1.0.0-rc.2   |   Windows x64   |   ES / EN
+NexoVision Desktop 1.0.0   |   Windows x64   |   ES / EN
 
-VERSIÓN DE PRUEBA · SIN FIRMA DIGITAL
+VERSIÓN ESTABLE · SIN FIRMA DIGITAL
+Cerrá RC2 si la usabas. Se mantiene su configuración.
 1. Extraé el ZIP completo en una carpeta de tu usuario.
-2. Instalador: ejecutá NexoVision-1.0.0-rc.2-Setup-x64.exe y abrí NexoVision
+2. Instalador: ejecutá NexoVision-1.0.0-Setup-x64.exe y abrí NexoVision
    desde Inicio. Portable: abrí NexoVision.exe sin moverlo de su carpeta.
    Las dos opciones incluyen LibVLC y comparten el perfil del usuario.
 3. Si se detecta un perfil anterior de TapoVision, podés copiar los datos
@@ -18,12 +19,16 @@ VERSIÓN DE PRUEBA · SIN FIRMA DIGITAL
 7. Doble clic amplía. F11 muestra solo video. Esc vuelve y M silencia.
    El menú de tres puntos muestra el diagnóstico. No se graba video.
 
+F1 o Guía abre las instrucciones por marca, incluso sin Internet.
+Consultá app/docs/camaras.md para la guía completa.
+
 Desinstalar conserva el perfil. Para borrar tus datos, cerrá la aplicación,
 eliminá %LOCALAPPDATA%\NexoVision y quitá las entradas NexoVision/Cam
 del Administrador de credenciales de Windows. Revisá también tus capturas.
 Usá equipos propios o autorizados en una red de confianza.
 
-UNSIGNED PREVIEW
+UNSIGNED RELEASE
+Close RC2 before upgrading. Use F1 for the offline device guide.
 Extract the whole ZIP. Run Setup for a per-user installation, or start
 NexoVision.exe in the portable folder. Both share the same Windows profile
 and include LibVLC. Importing previous settings is optional.

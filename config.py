@@ -7,9 +7,9 @@ import os
 from pathlib import Path
 import tempfile
 
-VERSION = "1.0.0-rc.2"
+VERSION = "1.0.0"
 MAX_CAMERAS = 4
-# Preview builds must never modify the stable viewer's preferences or logins.
+# Keep NexoVision settings separate from the legacy viewer.
 PROFILE = "NexoVision"
 BASE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / PROFILE
 PREFS = BASE / "cameras.json"

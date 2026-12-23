@@ -1,18 +1,26 @@
 # NexoVision Desktop
 
-**Visor RTSP local para Windows x64** · 1.0.0-rc.2 · Español / English
+**Visor RTSP local para Windows x64** · 1.0.0 · Español / English
 
 Una sola ventana para ver hasta cuatro cámaras IP o canales de un grabador. Cada panel se puede ampliar, pausar y reconectar por separado. Funciona en la red local, sin servidor intermedio ni cuenta de NexoVision.
 
 ![NexoVision Desktop con dos señales sintéticas de laboratorio](docs/visor-demo.png)
 
-**Estado de la versión** — Candidata en pruebas. El repositorio contiene el código fuente y los scripts de compilación. La imagen muestra video sintético. Consultá la [evidencia y las pruebas pendientes](docs/validation.md) antes de evaluar un equipo.
+**v1.0.0 estable para visualización local.** El repositorio distribuye el código fuente y los scripts de compilación. Las dos señales de la imagen son sintéticas. La prueba de campo se hizo en RC2 con Tapo C310. Las demás marcas tienen plantillas documentadas, con validación física pendiente. Ver [alcance de las pruebas](docs/validation.md).
+
+### Guías de conexión
+
+Presioná **F1** o **Guía**. Dentro de Configurar cámara se abre la ayuda del perfil elegido. La guía viene incluida en ambos paquetes y se puede leer sin Internet.
+
+[TP-Link Tapo](docs/camaras.md#tp-link-tapo) · [Hikvision](docs/camaras.md#hikvision) · [HiLook](docs/camaras.md#hilook) · [Dahua](docs/camaras.md#dahua) · [Reolink](docs/camaras.md#reolink) · [Otra marca](docs/camaras.md#rtsp-personalizado) · [ONVIF y diagnóstico](docs/camaras.md#onvif-y-diagnóstico)
+
+**Actualización desde RC2.** Cerrá el visor anterior, instalá la versión nueva y abrí NexoVision Desktop 1.0.0. Las dos versiones comparten el perfil de Windows. Verificá el video al iniciar y al volver a abrir. Podés desinstalar RC2 una vez que lo confirmes. Conservá los datos del perfil.
 
 [Primeros pasos](#primeros-pasos) · [Compilar](#compilar-para-windows-x64) · [Bitácora](CHANGELOG.md) · [English](#english)
 
 ## Primeros pasos
 
-1. Si tenés un paquete de prueba, extraé todo el ZIP y ejecutá el instalador o abrí `NexoVision.exe` dentro de la carpeta portable. Ambos incluyen LibVLC. Para usar el código del repositorio seguí las instrucciones de desarrollo de abajo.
+1. Si tenés un paquete para Windows, extraé todo el ZIP y ejecutá el instalador o abrí `NexoVision.exe` dentro de la carpeta portable. Ambos incluyen LibVLC. Para usar el código del repositorio seguí las instrucciones de desarrollo de abajo.
 2. En **Conectar** elegí un perfil. Escribí la IPv4 privada o seleccioná **Buscar ONVIF**, elegí la interfaz de red y pulsá **Buscar**. Confirmá que la dirección pertenece a tu equipo.
 3. Verificá el puerto RTSP, la calidad y el canal. Ingresá la cuenta local de cámara o grabador. Usá **Sin autenticación** únicamente para una fuente abierta que estés autorizado a ver.
 4. Elegí **Recordar en Windows** si querés recuperar el acceso al iniciar. El visor espera el primer cuadro antes de guardar una conexión nueva.
@@ -72,14 +80,14 @@ Con el entorno anterior, Zig 0.13.0 y NSIS 3.11 en el PATH, ejecutá desde la ra
 
 ```powershell
 .\.venv\Scripts\python.exe download.py
-.\.venv\Scripts\python.exe package_portable.py downloads dist/NexoVision-1.0.0-rc.2 --makensis makensis
+.\.venv\Scripts\python.exe package_portable.py downloads dist/NexoVision-1.0.0 --makensis makensis
 ```
 
-El primer paso descarga seis archivos y comprueba sus SHA-256 contra [checksums.txt](checksums.txt). El segundo genera la carpeta portable y el instalador. Omití `--makensis makensis` para generar solo la carpeta. Los binarios de prueba carecen de firma digital. La compilación cruzada desde Linux usa Qt con `QT_QPA_PLATFORM=offscreen`.
+El primer paso descarga seis archivos y comprueba sus SHA-256 contra [checksums.txt](checksums.txt). El segundo genera la carpeta portable y el instalador. Omití `--makensis makensis` para generar solo la carpeta. Los binarios carecen de firma digital. La compilación cruzada desde Linux usa Qt con `QT_QPA_PLATFORM=offscreen`.
 
 ## English
 
-Windows x64 desktop viewer for up to four local RTSP streams. This is a release candidate. The repository contains source and build scripts. Run the development commands above with Python 3.12 and desktop VLC 3.x, or build with Zig and NSIS to bundle LibVLC. Click **EN**, select **Connect**, choose a profile and enter the device's private IPv4 address, port and credentials. ONVIF discovery is optional. Verify addresses before use. Only use trusted networks and devices you are authorized to access. Paths are stored in clear text. Keep secrets out of URLs. No continuous recording. Physical device and Windows testing is pending.
+Windows x64 desktop viewer for up to four local RTSP streams. Stable release for local viewing. Press **F1** to read the [device guide](docs/cameras.md). The repository contains source and build scripts. Run the development commands above with Python 3.12 and desktop VLC 3.x, or build with Zig and NSIS to bundle LibVLC. Click **EN**, select **Connect**, choose a profile and enter the device's private IPv4 address, port and credentials. ONVIF discovery is optional. Verify addresses before use. Only use trusted networks and devices you are authorized to access. Paths are stored in clear text. Keep secrets out of URLs. No continuous recording. Two Tapo C310 devices were tested on Windows with RC2. Other hardware profiles await field validation.
 
 ---
 

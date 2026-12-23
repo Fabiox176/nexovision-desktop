@@ -12,6 +12,7 @@ import config
 import language
 from language import tr
 from discovery import Discovery
+from guide import open_guide
 from sources import PROFILES, RECORDERS, route, split_rtsp
 from config import Camera, Login, Vault
 from playback import Stream
@@ -67,6 +68,11 @@ class Access(QDialog):
         head = row(layout)
         head.addWidget(label(tr("Configurar cámara"), "brand"))
         head.addStretch()
+        self.help_button = button(tr("Guía", "Guide"), self.show_guide)
+        self.help_button.setAutoDefault(False)
+        head.addWidget(self.help_button)
+        self.guide_shortcut = QShortcut(QKeySequence("F1"), self)
+        self.guide_shortcut.activated.connect(self.show_guide)
         self.detect = button(tr("Buscar ONVIF", "Find ONVIF"), self.discover)
         self.detect.setAutoDefault(False)
         head.addWidget(self.detect)
@@ -163,6 +169,9 @@ class Access(QDialog):
             obj.setEnabled(enabled)
         if not enabled:
             self.clear_login()
+
+    def show_guide(self):
+        open_guide(self, self.profile.currentData())
 
     def discover(self):
         dialog = Discovery(self, tr)
@@ -549,6 +558,11 @@ class Window(QWidget):
         self.clock = label("", "clock")
         top.addWidget(self.clock)
         top.addSpacing(12)
+        self.help_button = button(tr("Guía", "Guide"), lambda: open_guide(self))
+        self.help_button.setToolTip("F1")
+        top.addWidget(self.help_button)
+        self.guide_shortcut = QShortcut(QKeySequence("F1"), self)
+        self.guide_shortcut.activated.connect(lambda: open_guide(self))
         self.lang = button("EN" if language.current == "es" else "ES", self.switch_language)
         self.lang.setToolTip("English / Español")
         top.addWidget(self.lang)
@@ -589,6 +603,7 @@ class Window(QWidget):
 
     def switch_language(self):
         language.toggle()
+        self.help_button.setText(tr("Guía", "Guide"))
         self.lang.setText("EN" if language.current == "es" else "ES")
         self.add.setText(tr("Agregar cámara"))
         self.local.setText(tr("Red local"))

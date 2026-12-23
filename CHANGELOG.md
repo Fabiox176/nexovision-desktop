@@ -1,5 +1,15 @@
 # Bitácora de NexoVision Desktop
 
+## 1.0.0 · 23 de diciembre de 2026
+
+Primera versión estable del visor local para Windows x64.
+
+- Se conserva el motor de reproducción de RC2, la configuración por usuario y el almacén de credenciales.
+- Se incorpora una guía sin conexión en español e inglés, accesible con F1 o desde el perfil. Cubre cinco marcas, RTSP personalizado, ONVIF y diagnóstico.
+- Se mejora la visibilidad de las casillas de autenticación y se agregan seis pruebas de ayuda y distribución.
+- El instalador tiene su propio directorio y acceso directo para permitir una transición desde RC2.
+- La validación física disponible corresponde a dos Tapo C310 en la versión RC2. Consultá la [matriz de pruebas](docs/validation.md) antes de elegir otros modelos.
+
 ## 1.0.0-rc.2 · 23 de diciembre de 2026
 
 Primera publicación del código de NexoVision Desktop. La numeración continúa la etapa de pruebas de TapoVision.

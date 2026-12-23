@@ -1,0 +1,50 @@
+name: Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  viewer:
+    # The public mirror runs automatically. Private copies opt in manually.
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Validate source and both languages
+        run: |
+          python -m pip install -r requirements.txt ziglang==0.13.0 imageio-ffmpeg==0.6.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -m unittest discover -v
+      - name: Build the portable viewer with checksum verification
+        run: |
+          python download.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $zig = python -c "from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name('zig.exe'))"
+          python package_portable.py downloads dist/viewer --zig "$zig"
+      - name: Play synthetic streams with embedded Python and LibVLC
+        run: |
+          $ffmpeg = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+          & $ffmpeg -loglevel error -f lavfi -i 'testsrc2=size=640x360:rate=20' -t 12 -c:v mpeg4 a.mp4
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $ffmpeg -loglevel error -f lavfi -i 'smptebars=size=640x360:rate=20' -t 12 -c:v mpeg4 b.mp4
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:QT_PLUGIN_PATH = (Resolve-Path dist/viewer/runtime/PySide6/plugins).Path
+          $env:QT_QPA_PLATFORM_PLUGIN_PATH = Join-Path $env:QT_PLUGIN_PATH 'platforms'
+          $py = (Resolve-Path dist/viewer/runtime/python.exe).Path
+          & $py -B -c "import win32cred, guide; assert len(guide.chapters('es')) == 8"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -B -m tests.smoke_video a.mp4 b.mp4
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -B -m tests.smoke_grid a.mp4 b.mp4

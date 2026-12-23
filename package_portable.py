@@ -20,6 +20,7 @@ def extract(archive, out, wanted):
 
 # Avoid including local test media, preferences or scratch files by accident.
 APP_FILES = (
+    "guide.py", "docs/camaras.md", "docs/cameras.md", "tests/test_guide.py",
     "visual.py", "windows_icon.py", "windows.rc", "setup.nsi", "tests/test_desktop.py",
     "tests/smoke_grid.py", "docs/validation.md", "sources.py", "language.py", "discovery.py",
     "main.py", "config.py", "playback.py", "ui.py", "launcher.c", "package_portable.py",

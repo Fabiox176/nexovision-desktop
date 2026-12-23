@@ -1,6 +1,6 @@
 # Componentes de terceros
 
-Las distribuciones de prueba cargan bibliotecas dinámicas. Los archivos originales se identifican por nombre y SHA-256 en [checksums.txt](checksums.txt). Las licencias de los componentes se aplican a sus respectivos archivos. Este repositorio no asigna una licencia general al código propio.
+Las distribuciones cargan bibliotecas dinámicas. Los archivos originales se identifican por nombre y SHA-256 en [checksums.txt](checksums.txt). Las licencias de los componentes se aplican a sus respectivos archivos. Este repositorio no asigna una licencia general al código propio.
 
 | Componente | Referencia y avisos |
 | --- | --- |
