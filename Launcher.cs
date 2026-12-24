@@ -84,7 +84,7 @@ internal static class Launcher {
                     using (var file = File.OpenRead(dest)) {
                         string actual = BitConverter.ToString(hash.ComputeHash(file)).Replace("-", "");
                         if (!actual.Equals(fields[0], StringComparison.OrdinalIgnoreCase))
-                            throw new InvalidDataException("SHA-256");
+                            throw new InvalidDataException(T("SHA-256 incorrecto. Descartá el archivo y volvé a descargarlo.", "SHA-256 mismatch. Discard the file and download it again."));
                     }
                 }
                 if (index != 6) throw new InvalidDataException("Manifest");
@@ -104,7 +104,8 @@ internal static class Launcher {
             }
             Directory.Move(ready, Deps);
         } catch (Exception e) {
-            throw new IOException(step + " (" + e.GetType().Name + ")", e);
+            string reason = e is InvalidDataException ? e.Message : e.GetType().Name;
+            throw new IOException(step + " (" + reason + ")", e);
         } finally {
             try { if (Directory.Exists(work)) Directory.Delete(work, true); }
             catch (IOException) {}

@@ -40,7 +40,33 @@ def compare(folder):
         assert (folder / name).is_file()
 
 
+def check_window(folder, mode):
+    """Launch the packaged application with an empty profile on the CI desktop."""
+    profile = OUT / ("profile-" + mode)
+    profile.mkdir()
+    env = dict(os.environ, LOCALAPPDATA=str(profile), QT_QPA_PLATFORM="windows",
+               VIEWER_EXE=str(folder / "deps/runtime/pythonw.exe"), APP_VERSION=VERSION)
+    run(folder / "NexoVision.exe", env=env, timeout=30)
+    run("pwsh", "-NoProfile", "-NonInteractive", "-Command", """
+        $ErrorActionPreference = 'Stop'
+        for ($i=0; $i -lt 80; $i++) {
+            $app = Get-Process -Name pythonw -ErrorAction SilentlyContinue |
+                Where-Object { $_.Path -eq $env:VIEWER_EXE }
+            if ($app -and $app.MainWindowTitle -like "NexoVision Desktop*$env:APP_VERSION") {
+                if (!$app.CloseMainWindow() -or !$app.WaitForExit(15000)) { throw 'Close failed' }
+                exit 0
+            }
+            Start-Sleep -Milliseconds 250
+        }
+        throw 'Viewer window did not appear'
+    """, env=env, timeout=45)
+    assert (profile / "NexoVision").is_dir()
+    assert not (profile / "NexoVision/viewer.lock").exists()
+    print("OK: viewer window opened and closed", mode, flush=True)
+
+
 def smoke(folder, mode):
+    check_window(folder, mode)
     runtime = folder / "deps/runtime"
     env = os.environ.copy()
     env["QT_PLUGIN_PATH"] = str(runtime / "PySide6/plugins")
