@@ -1,0 +1,31 @@
+name: Error de funcionamiento
+description: Informá una falla reproducible del visor o del instalador.
+title: "[Error] "
+body:
+  - type: markdown
+    attributes:
+      value: Usá solo datos ficticios. Omití IP, claves, perfiles y capturas reales. Para vulnerabilidades seguí [SECURITY.md](https://github.com/Fabiox176/nexovision-desktop/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Versión del visor y de Windows
+      placeholder: 1.0.1, Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Formato
+      options: [Instalador, Portable, Código fuente]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Marca, modelo, firmware y calidad de video si aplica
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Pasos, resultado esperado y resultado observado
+    validations:
+      required: true

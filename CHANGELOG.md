@@ -1,9 +1,12 @@
 # Bitácora de NexoVision Desktop
 
-## Cambios posteriores a 1.0.0
+## 1.0.1 · 23 de diciembre de 2026
 
-- Se publica el código y la documentación propios bajo la [licencia MIT](LICENSE) a nombre de Fabio Romero. Se mantienen los avisos de terceros.
-- Las próximas compilaciones del portable y del instalador incluirán `app/LICENSE` y el copyright en las propiedades de los ejecutables.
+- Se publican un instalador por usuario y un portable para Windows x64, junto con sus sumas SHA-256. El código y la documentación propios incluyen la [licencia MIT](LICENSE) a nombre de Fabio Romero.
+- Para separar la distribución del visor de las bibliotecas de terceros, el lanzador prepara las dependencias al primer inicio. Acepta archivos locales o descarga los que faltan con autorización. Verifica los seis archivos antes de extraerlos. [Decisión y alcance](THIRD_PARTY.md).
+- Se mantiene el perfil de Windows de 1.0.0 y el motor de reproducción. Se incorpora una comprobación automatizada de los paquetes en Windows, con casos de integridad, preparación sin Internet, reproducción y desinstalación.
+- Se documentan la [política de seguridad](SECURITY.md), el [proceso de contribución](CONTRIBUTING.md) y las [pruebas](docs/validation.md). Se agregan plantillas para informar problemas y proponer cambios.
+- Los ejecutables se publican sin firma Authenticode.
 
 ## 1.0.0 · 23 de diciembre de 2026
 

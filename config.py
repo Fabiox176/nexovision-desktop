@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 MAX_CAMERAS = 4
 # Keep NexoVision settings separate from the legacy viewer.
 PROFILE = "NexoVision"

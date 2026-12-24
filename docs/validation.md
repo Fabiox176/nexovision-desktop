@@ -1,4 +1,34 @@
-# Validación de NexoVision Desktop 1.0.0
+# Validación de NexoVision Desktop
+
+## 1.0.1 · Distribución para Windows x64
+
+En la [prueba previa en Windows Server 2022](https://github.com/Fabiox176/nexovision-desktop/actions/runs/51491716130) pasaron 70 pruebas unitarias. El [flujo de publicación](../.github/workflows/windows.yml) repite la construcción y los controles sobre los archivos que se distribuyen. [Código de las verificaciones](../tools/windows_qa.py).
+
+| Prueba | Resultado de la ejecución previa |
+| --- | --- |
+| Portable extraído en una ruta con espacios | Rechazó un archivo local alterado antes de generar el entorno. Con los seis archivos correctos completó la preparación sin Internet y reutilizó el entorno al repetirla. |
+| Instalador por usuario | La instalación silenciosa creó el acceso en Inicio y el desinstalador. Se verificaron los archivos y la preparación con descargas de los proveedores. |
+| Apertura desde NexoVision.exe en ambos formatos | Con un perfil nuevo, se detectó la ventana con el título esperado. Se cerró y liberó el bloqueo del perfil. |
+| Reproducción sintética en ambos entornos | Cuatro paneles en el portable con pausa, reanudación, foco y cierre. Dos paneles simultáneos y ampliación en la instalación por usuario. |
+| Desinstalación silenciosa | Retiró el acceso directo y los archivos instalados. Conservó un archivo ajeno creado como control. |
+
+El instalador usó el modo silencioso y el lanzador recibió instrucciones explícitas de preparación. Los diálogos interactivos, las cuentas de cámaras y la calidad visual requieren una prueba manual. Las señales de laboratorio provienen de archivos locales y la reproducción se probó con Qt en modo offscreen.
+
+## Medición de laboratorio en Linux
+
+Durante 300 segundos se reprodujo el mismo video sintético local de 640 × 360 a 20 fps en dos decodificadores independientes. Con PySide6 6.8.3 y LibVLC 3.0.24 se observaron 5.839 y 5.837 cambios de imagen. La mayor espera observada entre sondeos sin cambio fue de 0,309 y 0,269 segundos por panel. Se midieron 80,29 segundos de CPU del proceso y 214,9 MiB de memoria residente máxima. El control falla si un panel deja de avanzar durante más de cinco segundos.
+
+Estos valores corresponden a una sola ejecución en Linux con Qt fuera de pantalla. Los cambios de imagen muestreados no equivalen al recuento de cuadros decodificados. El ensayo no mide latencia de red, consumo en Windows ni estabilidad durante una jornada.
+
+Para repetirla con Linux, Python 3.12, las dependencias del proyecto, LibVLC 3.x y FFmpeg, ejecutá lo siguiente.
+
+```sh
+ffmpeg -f lavfi -i testsrc2=size=640x360:rate=20 -t 10 -c:v mpeg4 patron.mp4
+ffmpeg -stream_loop 39 -i patron.mp4 -t 380 -c copy movimiento.mp4
+QT_QPA_PLATFORM=offscreen python -B -m tests.benchmark movimiento.mp4 300
+```
+
+## Antecedentes de 1.0.0 y RC2
 
 El alcance estable es la visualización local por RTSP. La versión 1.0.0 conserva el motor de RC2. Se actualizan la interfaz de ayuda, las guías y los paquetes.
 
@@ -11,7 +41,7 @@ El alcance estable es la visualización local por RTSP. La versión 1.0.0 conser
 
 La prueba de RC2 no verifica el instalador final, un reinicio completo de Windows ni una sesión prolongada.
 
-## Evidencia reproducible
+### Evidencia reproducible de 1.0.0
 
 Pruebas realizadas en Linux, Qt en modo offscreen y LibVLC 3.0.24. La pantalla de demostración muestra señales sintéticas. Las pruebas automatizadas usan credenciales ficticias y no requieren cámaras.
 
@@ -33,11 +63,11 @@ python -m tests.smoke_grid prueba-a.mp4 prueba-b.mp4
 
 ## Pruebas de campo pendientes para ampliar la cobertura
 
-- [ ] Probar el instalador y el portable en Windows x64 sin VLC instalado, con un usuario estándar. Verificar inicio, accesos directos, perfil compartido y desinstalación.
+- [ ] Recorrer los diálogos del instalador y del portable en una PC Windows x64 sin VLC instalado, con un usuario estándar. Verificar inicio, accesos directos, perfil compartido y desinstalación.
 - [ ] Probar importación aceptada y rechazada. Confirmar que el perfil de origen se conserva y que WinCred funciona al reiniciar.
 - [ ] Verificar video RTSP real en las dos calidades, silencio inicial, sonido, captura y reconexión tras una interrupción.
 - [ ] Probar descubrimiento con una interfaz activa, con dos interfaces y sin respuestas. Verificar manualmente cada dirección.
 - [ ] Probar dos canales de un mismo DVR/NVR y documentar fabricante, modelo y firmware cuando exista evidencia.
-- [ ] Medir consumo y estabilidad en una sesión prolongada. Revisar firma, licencias de módulos y fuentes antes de publicar instaladores.
+- [ ] Medir consumo y estabilidad con cámaras reales durante una jornada en Windows.
 
 Al reportar un problema, incluí versión de Windows, perfil, calidad y pasos. Omití IP, rutas privadas, credenciales, capturas reales y archivos de configuración.

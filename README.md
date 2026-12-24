@@ -1,12 +1,28 @@
 # NexoVision Desktop
 
-**Visor RTSP local para Windows x64** · 1.0.0 · Español / English · [Licencia MIT](LICENSE)
+**Visor RTSP local para Windows x64** · 1.0.1 · Español / English · [Licencia MIT](LICENSE)
 
 Una sola ventana para ver hasta cuatro cámaras IP o canales de un grabador. Cada panel se puede ampliar, pausar y reconectar por separado. Funciona en la red local, sin servidor intermedio ni cuenta de NexoVision.
 
 ![NexoVision Desktop con dos señales sintéticas de laboratorio](docs/visor-demo.png)
 
-**v1.0.0 estable para visualización local.** El repositorio distribuye el código fuente y los scripts de compilación. Las dos señales de la imagen son sintéticas. La prueba de campo se hizo en RC2 con Tapo C310. Las demás marcas tienen plantillas documentadas, con validación física pendiente. Ver [alcance de las pruebas](docs/validation.md).
+## Descargas para Windows x64
+
+| Formato | Qué hacer |
+| --- | --- |
+| [Instalador 1.0.1](https://github.com/Fabiox176/nexovision-desktop/releases/download/v1.0.1/NexoVision-1.0.1-Setup-x64.exe) | Recomendado para uso diario. Instalá para tu usuario y abrí el visor desde Inicio. |
+| [Portable 1.0.1](https://github.com/Fabiox176/nexovision-desktop/releases/download/v1.0.1/NexoVision-1.0.1-Portable-x64.zip) | Extraé todo en una carpeta nueva con permisos de escritura y abrí `NexoVision.exe`. |
+| [SHA256SUMS.txt](https://github.com/Fabiox176/nexovision-desktop/releases/download/v1.0.1/SHA256SUMS.txt) | Comprobá la integridad del EXE o del ZIP antes de abrirlo. |
+
+**Primer inicio.** Los paquetes incluyen el lanzador y el código del visor. Con tu aprobación, el lanzador obtiene seis componentes de Python, PyPI y VideoLAN (169 MiB), comprueba sus SHA-256 y prepara el entorno dentro de la carpeta del programa. Reservá 600 MiB de espacio. No hace falta instalar Python ni VLC por separado. Después podés ver tus cámaras sin Internet. [Preparación sin conexión](#preparación-sin-conexión).
+
+Usá Windows x64 con .NET Framework 4.8. Los ejecutables no tienen firma Authenticode. Para comprobar el instalador ejecutá lo siguiente desde su carpeta en PowerShell y compará el resultado con la línea correspondiente de SHA256SUMS.txt. Si descargaste el portable, cambiá el nombre por el del ZIP. Ante una diferencia, descartá el archivo.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\NexoVision-1.0.1-Setup-x64.exe
+```
+
+La imagen muestra dos señales sintéticas. La prueba de campo se hizo en RC2 con dos Tapo C310. Ver [alcance de las pruebas](docs/validation.md) antes de elegir otros modelos.
 
 ### Guías de conexión
 
@@ -14,13 +30,13 @@ Presioná **F1** o **Guía**. Dentro de Configurar cámara se abre la ayuda del 
 
 [TP-Link Tapo](docs/camaras.md#tp-link-tapo) · [Hikvision](docs/camaras.md#hikvision) · [HiLook](docs/camaras.md#hilook) · [Dahua](docs/camaras.md#dahua) · [Reolink](docs/camaras.md#reolink) · [Otra marca](docs/camaras.md#rtsp-personalizado) · [ONVIF y diagnóstico](docs/camaras.md#onvif-y-diagnóstico)
 
-**Actualización desde RC2.** Cerrá el visor anterior, instalá la versión nueva y abrí NexoVision Desktop 1.0.0. Las dos versiones comparten el perfil de Windows. Verificá el video al iniciar y al volver a abrir. Podés desinstalar RC2 una vez que lo confirmes. Conservá los datos del perfil.
+**Actualización desde 1.0.0 o RC2.** Cerrá el visor anterior, instalá la versión nueva y abrí NexoVision Desktop 1.0.1. Las dos versiones comparten el perfil de Windows. Verificá el video al iniciar y al volver a abrir. Podés desinstalar la versión anterior una vez que lo confirmes. Conservá los datos del perfil.
 
 [Primeros pasos](#primeros-pasos) · [Compilar](#compilar-para-windows-x64) · [Bitácora](CHANGELOG.md) · [English](#english)
 
 ## Primeros pasos
 
-1. Si tenés un paquete para Windows, extraé todo el ZIP y ejecutá el instalador o abrí `NexoVision.exe` dentro de la carpeta portable. Ambos incluyen LibVLC. Para usar el código del repositorio seguí las instrucciones de desarrollo de abajo.
+1. Completá la preparación inicial. Si hay un perfil anterior de NexoVision se reutiliza automáticamente. Los ZIP de código fuente de GitHub están destinados al desarrollo.
 2. En **Conectar** elegí un perfil. Escribí la IPv4 privada o seleccioná **Buscar ONVIF**, elegí la interfaz de red y pulsá **Buscar**. Confirmá que la dirección pertenece a tu equipo.
 3. Verificá el puerto RTSP, la calidad y el canal. Ingresá la cuenta local de cámara o grabador. Usá **Sin autenticación** únicamente para una fuente abierta que estés autorizado a ver.
 4. Elegí **Recordar en Windows** si querés recuperar el acceso al iniciar. El visor espera el primer cuadro antes de guardar una conexión nueva.
@@ -61,7 +77,20 @@ Los dos formatos comparten `%LOCALAPPDATA%\NexoVision\cameras.json` con nombres,
 - [ui.py](ui.py) mantiene una grilla Qt con uno a cuatro paneles. [language.py](language.py) conserva el idioma elegido.
 - [playback.py](playback.py) usa un hilo de reproducción por fuente. Entrega a Qt el cuadro más reciente y limita los reintentos a esperas de 3, 8 y 20 segundos ante fallas consecutivas.
 - [config.py](config.py) guarda preferencias mediante reemplazo atómico y separa las credenciales por panel y destino. [discovery.py](discovery.py) se activa a pedido.
-- [package_portable.py](package_portable.py) verifica los insumos, copia una lista explícita de archivos y compila el lanzador nativo. [setup.nsi](setup.nsi) genera la instalación por usuario.
+- [Launcher.cs](Launcher.cs) gestiona el primer inicio y comprueba las descargas. [package_portable.py](package_portable.py) ensambla los componentes y limita los archivos distribuidos. [setup.nsi](setup.nsi) genera la instalación por usuario.
+
+## Preparación sin conexión
+
+En otro equipo conectado podés preparar el **portable completo** una vez, cerrar el visor y trasladar la carpeta completa, incluida `deps`, entre tus equipos. El perfil y las credenciales permanecen en la cuenta de Windows original.
+
+Otra opción es bajar los seis archivos de [checksums.txt](checksums.txt) sin cambiar sus nombres y colocarlos dentro de `downloads` junto a `NexoVision.exe`. Podés hacerlo en otra PC con Python 3.12 mediante `python app/download.py downloads` desde el portable extraído. Copiá esa carpeta al destino. Con el instalador la ubicación es `%LOCALAPPDATA%\Programs\NexoVision-1.0.1\downloads`. Para preparar en modo estrictamente local usá PowerShell en la carpeta del visor.
+
+```powershell
+$proceso = Start-Process .\NexoVision.exe -ArgumentList '--prepare-offline' -Wait -PassThru
+$proceso.ExitCode
+```
+
+El código 0 indica que podés abrir el visor. El código 2 indica un error de preparación. Verificá los seis archivos, permisos y espacio. Los archivos locales tienen prioridad y un hash incorrecto interrumpe la operación. Si una instalación preparada se daña, usá una carpeta limpia. El desinstalador respeta archivos ajenos, incluidos los de `downloads`.
 
 ## Desarrollo
 
@@ -76,14 +105,16 @@ py -3.12 -m venv .venv
 
 ## Compilar para Windows x64
 
-Con el entorno anterior, Zig 0.13.0 y NSIS 3.11 en el PATH, ejecutá desde la raíz del proyecto. Usá una carpeta de salida nueva.
+Con el entorno anterior, el compilador de .NET Framework de Windows x64 y NSIS 3 en el PATH, usá una carpeta de salida nueva.
 
 ```powershell
 .\.venv\Scripts\python.exe download.py
-.\.venv\Scripts\python.exe package_portable.py downloads dist/NexoVision-1.0.0 --makensis makensis
+.\.venv\Scripts\python.exe package_portable.py downloads dist/NexoVision-1.0.1 --makensis makensis
 ```
 
-El primer paso descarga seis archivos y comprueba sus SHA-256 contra [checksums.txt](checksums.txt). El segundo genera la carpeta portable y el instalador. Omití `--makensis makensis` para generar solo la carpeta. Los binarios carecen de firma digital. La compilación cruzada desde Linux usa Qt con `QT_QPA_PLATFORM=offscreen`.
+El ensamblador verifica los archivos de origen y genera un inventario de desinstalación. Omití `--makensis makensis` para crear solo la carpeta portable. El flujo [Windows x64](.github/workflows/windows.yml) genera los paquetes, los comprueba y calcula los hashes.
+
+[Cómo colaborar](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Reportar un error o proponer una mejora](https://github.com/Fabiox176/nexovision-desktop/issues/new/choose)
 
 ## Licencia
 
@@ -97,7 +128,7 @@ Los [componentes de terceros](THIRD_PARTY.md) conservan sus respectivas licencia
 
 NexoVision's own code and documentation are available under the [MIT License](LICENSE), including commercial use. [Third-party components](THIRD_PARTY.md) retain their own licenses.
 
-Windows x64 desktop viewer for up to four local RTSP streams. Stable release for local viewing. Press **F1** to read the [device guide](docs/cameras.md). The repository contains source and build scripts. Run the development commands above with Python 3.12 and desktop VLC 3.x, or build with Zig and NSIS to bundle LibVLC. Click **EN**, select **Connect**, choose a profile and enter the device's private IPv4 address, port and credentials. ONVIF discovery is optional. Verify addresses before use. Only use trusted networks and devices you are authorized to access. Paths are stored in clear text. Keep secrets out of URLs. No continuous recording. Two Tapo C310 devices were tested on Windows with RC2. Other hardware profiles await field validation.
+Windows x64 desktop viewer for up to four local RTSP streams. Stable release for local viewing. Press **F1** to read the [device guide](docs/cameras.md). [Download Setup or Portable](https://github.com/Fabiox176/nexovision-desktop/releases/tag/v1.0.1) and compare the file hash with SHA256SUMS.txt. Packages are unsigned. On first launch, allow the viewer to prepare six verified dependencies (169 MiB). No separate VLC or Python install is needed. For offline setup, put the six files listed in checksums.txt in a downloads folder next to NexoVision.exe and run it with --prepare-offline. Click **EN**, select **Connect**, choose a profile and enter the device's private IPv4 address, port and credentials. ONVIF discovery is optional. Verify addresses before use. Only use trusted networks and devices you are authorized to access. Paths are stored in clear text. Keep secrets out of URLs. No continuous recording. Two Tapo C310 devices were tested on Windows with RC2. Other hardware profiles await field validation.
 
 ---
 

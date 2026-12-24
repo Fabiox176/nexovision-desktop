@@ -68,5 +68,5 @@ class GuideTests(unittest.TestCase):
         for name in ("guide.py", "docs/camaras.md", "docs/cameras.md"):
             self.assertIn(name, APP_FILES)
             self.assertTrue((ROOT / name).is_file())
-        for name in ("windows.rc", "setup.nsi", "README.md", "LEEME.txt"):
+        for name in ("Launcher.cs", "setup.nsi", "README.md", "LEEME.txt"):
             self.assertIn(VERSION, (ROOT / name).read_text(encoding="utf-8"))

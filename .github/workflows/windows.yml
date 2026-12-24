@@ -2,49 +2,91 @@ name: Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'release/**']
 permissions:
   contents: read
 jobs:
   viewer:
-    # The public mirror runs automatically. Private copies opt in manually.
-    if: github.event_name == 'workflow_dispatch' || github.event.repository.private == false
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       QT_QPA_PLATFORM: offscreen
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
           architecture: x64
       - name: Validate source and both languages
         run: |
-          python -m pip install -r requirements.txt ziglang==0.13.0 imageio-ffmpeg==0.6.0
+          python -m pip install -r requirements.txt imageio-ffmpeg==0.6.0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -B -m unittest discover -v
-      - name: Build the portable viewer with checksum verification
+      - name: Compile portable and per-user setup
         run: |
-          python download.py
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (!(Test-Path $nsis)) {
+            choco install nsis --version=3.11 -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          & $nsis /VERSION
+          python -B download.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $zig = python -c "from pathlib import Path; import ziglang; print(Path(ziglang.__file__).with_name('zig.exe'))"
-          python package_portable.py downloads dist/viewer --zig "$zig"
-      - name: Play synthetic streams with embedded Python and LibVLC
+          python -B package_portable.py downloads dist/NexoVision-1.0.1 --makensis "$nsis"
+      - name: Validate both packages, offline recovery, video and uninstallation
         run: |
           $ffmpeg = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
           & $ffmpeg -loglevel error -f lavfi -i 'testsrc2=size=640x360:rate=20' -t 12 -c:v mpeg4 a.mp4
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $ffmpeg -loglevel error -f lavfi -i 'smptebars=size=640x360:rate=20' -t 12 -c:v mpeg4 b.mp4
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $env:QT_PLUGIN_PATH = (Resolve-Path dist/viewer/runtime/PySide6/plugins).Path
-          $env:QT_QPA_PLATFORM_PLUGIN_PATH = Join-Path $env:QT_PLUGIN_PATH 'platforms'
-          $py = (Resolve-Path dist/viewer/runtime/python.exe).Path
-          & $py -B -c "import win32cred, guide; assert len(guide.chapters('es')) == 8"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $py -B -m tests.smoke_video a.mp4 b.mp4
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $py -B -m tests.smoke_grid a.mp4 b.mp4
+          python -B -u tools/windows_qa.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: windows-verified
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: viewer
+    if: github.repository == 'Fabiox176/nexovision-desktop' && github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[publish v1.0.1]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: windows-verified
+          path: verified
+      - name: Verify, publish and check the public downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd verified
+          files=(NexoVision-1.0.1-Portable-x64.zip NexoVision-1.0.1-Setup-x64.exe)
+          test "$(sha256sum "${files[@]}")" = "$(cat SHA256SUMS.txt)"
+          sha256sum --check --strict SHA256SUMS.txt
+          gh release create v1.0.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'NexoVision Desktop v1.0.1' --notes-file ../docs/release-1.0.1.md \
+            --latest "${files[@]}" SHA256SUMS.txt
+          gh release view v1.0.1 --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets \
+            --jq '{url,isDraft,isPrerelease,files:[.assets[].name]}'
+          mkdir ../published
+          cd ../published
+          for name in "${files[@]}" SHA256SUMS.txt; do
+            curl --fail --silent --show-error --location --retry 4 --retry-all-errors \
+              -o "$name" "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.1/$name"
+            cmp "$name" "../verified/$name"
+          done
+          sha256sum --check --strict SHA256SUMS.txt
+          echo "Public downloads match the tested artifacts"

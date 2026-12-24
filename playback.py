@@ -26,7 +26,8 @@ def load_vlc():
         except OSError:
             pass
         runtime = Path(sys.executable).resolve().parent
-        if runtime.name == "runtime" and Path(__file__).resolve().parent == runtime.parent / "app":
+        if (runtime.name == "runtime" and runtime.parent.name == "deps"
+                and Path(__file__).resolve().parent == runtime.parent.parent / "app"):
             candidates = [runtime.parent / "engine"]
         folder = next((p for p in candidates if (p / "libvlc.dll").is_file()
                        and (p / "plugins").is_dir()), None)
