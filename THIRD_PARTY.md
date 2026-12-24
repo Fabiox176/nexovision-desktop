@@ -1,6 +1,6 @@
 # Componentes de terceros
 
-Las distribuciones cargan bibliotecas dinámicas. Los archivos originales se identifican por nombre y SHA-256 en [checksums.txt](checksums.txt). Las licencias de los componentes se aplican a sus respectivos archivos. Este repositorio no asigna una licencia general al código propio.
+Las distribuciones cargan bibliotecas dinámicas. Los archivos originales se identifican por nombre y SHA-256 en [checksums.txt](checksums.txt). La [licencia MIT](LICENSE) cubre el código y la documentación propios de NexoVision Desktop. Los componentes de terceros mantienen sus respectivas licencias y avisos.
 
 | Componente | Referencia y avisos |
 | --- | --- |

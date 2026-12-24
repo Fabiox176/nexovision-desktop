@@ -16,6 +16,7 @@ BEGIN
    VALUE "ProductName", "NexoVision Desktop"
    VALUE "ProductVersion", "1.0.0"
    VALUE "OriginalFilename", "NexoVision.exe"
+   VALUE "LegalCopyright", "Copyright (c) 2026 Fabio Romero"
   END
  END
  BLOCK "VarFileInfo"

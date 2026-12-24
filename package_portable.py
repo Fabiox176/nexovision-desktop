@@ -24,7 +24,7 @@ APP_FILES = (
     "visual.py", "windows_icon.py", "windows.rc", "setup.nsi", "tests/test_desktop.py",
     "tests/smoke_grid.py", "docs/validation.md", "sources.py", "language.py", "discovery.py",
     "main.py", "config.py", "playback.py", "ui.py", "launcher.c", "package_portable.py",
-    "README.md", "CHANGELOG.md", "checksums.txt", "requirements.txt", ".gitignore", "LEEME.txt",
+    "LICENSE", "README.md", "CHANGELOG.md", "checksums.txt", "requirements.txt", ".gitignore", "LEEME.txt",
     "tests/__init__.py", "tests/test_core.py", "tests/smoke_video.py", "tests/test_audit.py",
     "tests/benchmark.py", "licenses/GPL-3.txt", "licenses/LGPL-3.txt",
     "docs/visor-demo.png", "THIRD_PARTY.md", "tests/test_nexo.py", "download.py",

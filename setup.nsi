@@ -13,7 +13,7 @@ VIProductVersion "1.0.0.3"
 VIAddVersionKey "ProductName" "NexoVision Desktop"
 VIAddVersionKey "FileDescription" "Instalador de NexoVision Desktop"
 VIAddVersionKey "FileVersion" "1.0.0"
-VIAddVersionKey "LegalCopyright" "Proyecto NexoVision Desktop"
+VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Fabio Romero"
 !define MUI_ICON "NexoVision.ico"
 !define MUI_UNICON "NexoVision.ico"
 !define MUI_ABORTWARNING

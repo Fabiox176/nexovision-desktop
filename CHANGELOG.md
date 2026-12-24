@@ -1,5 +1,10 @@
 # Bitácora de NexoVision Desktop
 
+## Cambios posteriores a 1.0.0
+
+- Se publica el código y la documentación propios bajo la [licencia MIT](LICENSE) a nombre de Fabio Romero. Se mantienen los avisos de terceros.
+- Las próximas compilaciones del portable y del instalador incluirán `app/LICENSE` y el copyright en las propiedades de los ejecutables.
+
 ## 1.0.0 · 23 de diciembre de 2026
 
 Primera versión estable del visor local para Windows x64.

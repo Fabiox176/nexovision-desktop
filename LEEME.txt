@@ -22,6 +22,9 @@ Cerrá RC2 si la usabas. Se mantiene su configuración.
 F1 o Guía abre las instrucciones por marca, incluso sin Internet.
 Consultá app/docs/camaras.md para la guía completa.
 
+Copyright (c) 2026 Fabio Romero. Código propio bajo licencia MIT (app/LICENSE).
+Consultá app/THIRD_PARTY.md para las licencias de los demás componentes.
+
 Desinstalar conserva el perfil. Para borrar tus datos, cerrá la aplicación,
 eliminá %LOCALAPPDATA%\NexoVision y quitá las entradas NexoVision/Cam
 del Administrador de credenciales de Windows. Revisá también tus capturas.
@@ -37,4 +40,6 @@ private IPv4 address, RTSP port and device credentials. Check the channel
 on a recorder. Verify any ONVIF result manually. Never put passwords or
 tokens in the path. Double-click to expand, F11 for video only, Esc to
 return, M to mute. Use authorized devices on a trusted network only.
-Uninstall keeps settings. See app/README.md and app/THIRD_PARTY.md.
+Uninstall keeps settings. See app/README.md for instructions.
+Original code is MIT licensed (app/LICENSE). See app/THIRD_PARTY.md
+for third-party notices.

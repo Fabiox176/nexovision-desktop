@@ -1,6 +1,6 @@
 # NexoVision Desktop
 
-**Visor RTSP local para Windows x64** · 1.0.0 · Español / English
+**Visor RTSP local para Windows x64** · 1.0.0 · Español / English · [Licencia MIT](LICENSE)
 
 Una sola ventana para ver hasta cuatro cámaras IP o canales de un grabador. Cada panel se puede ampliar, pausar y reconectar por separado. Funciona en la red local, sin servidor intermedio ni cuenta de NexoVision.
 
@@ -85,7 +85,17 @@ Con el entorno anterior, Zig 0.13.0 y NSIS 3.11 en el PATH, ejecutá desde la ra
 
 El primer paso descarga seis archivos y comprueba sus SHA-256 contra [checksums.txt](checksums.txt). El segundo genera la carpeta portable y el instalador. Omití `--makensis makensis` para generar solo la carpeta. Los binarios carecen de firma digital. La compilación cruzada desde Linux usa Qt con `QT_QPA_PLATFORM=offscreen`.
 
+## Licencia
+
+Copyright © 2026 Fabio Romero.
+
+El código y la documentación propios de NexoVision Desktop se publican bajo la [licencia MIT](LICENSE). Podés usarlos, modificarlos, distribuirlos y vender copias. Incluí el aviso de copyright y el texto de la licencia en todas las copias o partes sustanciales del software.
+
+Los [componentes de terceros](THIRD_PARTY.md) conservan sus respectivas licencias. Antes de redistribuir un paquete de Windows, revisá también las condiciones de las bibliotecas y los módulos que contiene.
+
 ## English
+
+NexoVision's own code and documentation are available under the [MIT License](LICENSE), including commercial use. [Third-party components](THIRD_PARTY.md) retain their own licenses.
 
 Windows x64 desktop viewer for up to four local RTSP streams. Stable release for local viewing. Press **F1** to read the [device guide](docs/cameras.md). The repository contains source and build scripts. Run the development commands above with Python 3.12 and desktop VLC 3.x, or build with Zig and NSIS to bundle LibVLC. Click **EN**, select **Connect**, choose a profile and enter the device's private IPv4 address, port and credentials. ONVIF discovery is optional. Verify addresses before use. Only use trusted networks and devices you are authorized to access. Paths are stored in clear text. Keep secrets out of URLs. No continuous recording. Two Tapo C310 devices were tested on Windows with RC2. Other hardware profiles await field validation.
 
