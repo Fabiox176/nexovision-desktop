@@ -1,6 +1,6 @@
-4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3  python-3.12.10-embed-amd64.zip
-3c0fae5550aff69f2166f46476c36e0ef56ce73d84829eac4559770b0c034b07  PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl
-bca3a94513ce9242f7d4bbdca902072a1631888e0aa3a8711a52cc5dbe93588f  shiboken6-6.8.3-cp39-abi3-win_amd64.whl
-1613451a31b692ec276296ceeae0c0ba82bfc2d094dabf9aceb70f58944a6320  python_vlc-3.0.21203-py3-none-any.whl
-b8c095edad5c211ff31c05223658e71bf7116daa0ecf3ad85f3201ea3190d067  pywin32-311-cp312-cp312-win_amd64.whl
-fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323  vlc-3.0.24-win64.zip
+4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3  https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip
+3c0fae5550aff69f2166f46476c36e0ef56ce73d84829eac4559770b0c034b07  https://files.pythonhosted.org/packages/8e/0f/5d8c6da7586e57ee032643e0c0e62335ef1a1add1a980160ddd1654f1d8d/PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl
+bca3a94513ce9242f7d4bbdca902072a1631888e0aa3a8711a52cc5dbe93588f  https://files.pythonhosted.org/packages/aa/29/e77f3fba5337f2d98f977eece0fd24cda6cf7d83be2699514d2ca1d34f6c/shiboken6-6.8.3-cp39-abi3-win_amd64.whl
+1613451a31b692ec276296ceeae0c0ba82bfc2d094dabf9aceb70f58944a6320  https://files.pythonhosted.org/packages/5b/ee/7d76eb3b50ccb1397621f32ede0fb4d17aa55a9aa2251bc34e6b9929fdce/python_vlc-3.0.21203-py3-none-any.whl
+b8c095edad5c211ff31c05223658e71bf7116daa0ecf3ad85f3201ea3190d067  https://files.pythonhosted.org/packages/d1/a8/a0e8d07d4d051ec7502cd58b291ec98dcc0c3fff027caad0470b72cfcc2f/pywin32-311-cp312-cp312-win_amd64.whl
+fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323  https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.zip

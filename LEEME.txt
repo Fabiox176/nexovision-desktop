@@ -1,45 +1,37 @@
-NexoVision Desktop 1.0.0   |   Windows x64   |   ES / EN
+NexoVision Desktop 1.0.1   |   Windows x64   |   ES / EN
+Copyright (c) 2026 Fabio Romero · MIT · Sin firma Authenticode
 
-VERSIÓN ESTABLE · SIN FIRMA DIGITAL
-Cerrá RC2 si la usabas. Se mantiene su configuración.
-1. Extraé el ZIP completo en una carpeta de tu usuario.
-2. Instalador: ejecutá NexoVision-1.0.0-Setup-x64.exe y abrí NexoVision
-   desde Inicio. Portable: abrí NexoVision.exe sin moverlo de su carpeta.
-   Las dos opciones incluyen LibVLC y comparten el perfil del usuario.
-3. Si se detecta un perfil anterior de TapoVision, podés copiar los datos
-   de conexión con tu aprobación. El original se conserva. Si faltan
-   accesos, completá de nuevo el usuario y la clave local de cada equipo.
-4. En Conectar elegí el perfil, la dirección IPv4 privada y el puerto RTSP
-   (habitualmente 554). Para una cámara Tapo usá su cuenta de cámara.
-   En un grabador elegí también el canal. Si el video se corta, probá Liviana.
-5. Buscar ONVIF es opcional. Elegí la placa de red y pulsá Buscar.
-   Comprobá la IP antes de usarla. Si no aparece, ingresala manualmente.
-6. La ruta personalizada queda en texto claro. Nunca pegues claves ni tokens.
-   Recordar en Windows guarda el acceso después de recibir video.
-7. Doble clic amplía. F11 muestra solo video. Esc vuelve y M silencia.
-   El menú de tres puntos muestra el diagnóstico. No se graba video.
+1. Cerrá versiones anteriores. Usá el instalador para tu usuario o extraé
+   el ZIP portable completo en una carpeta nueva con permisos de escritura.
+   En el segundo caso abrí NexoVision.exe. No muevas archivos sueltos.
+2. La primera vez, aceptá preparar los componentes (169 MiB) desde Python,
+   PyPI y VideoLAN. Se comprueban con SHA-256. Dejá 600 MiB libres.
+   No hace falta instalar Python ni VLC por separado. Una vez preparado,
+   el visor funciona en la red local sin Internet.
+3. Si la PC está desconectada, usá la carpeta downloads descrita en
+   app/README.md. Si algo falla, revisá el espacio y la conexión, y
+   reintentá. Conservá la versión anterior hasta verificar la nueva.
+4. En Conectar elegí un perfil, IP privada y puerto RTSP. Si usás un
+   grabador, elegí también el canal. Verificá las direcciones ONVIF.
+   Ingresá la cuenta local del dispositivo. No pegues claves en la ruta.
+   Recordar en Windows guarda el acceso tras recibir imagen.
+5. F1 o Guía muestra las instrucciones por fabricante. Doble clic amplía,
+   Esc vuelve a la grilla, F11 muestra solo video y M silencia.
+   El menú de cada panel permite consultar el diagnóstico.
 
-F1 o Guía abre las instrucciones por marca, incluso sin Internet.
-Consultá app/docs/camaras.md para la guía completa.
+El perfil es compartido entre versiones de NexoVision y se conserva al
+desinstalar. La importación de TapoVision es opcional. Si querés quitar
+todos tus datos, cerrá el visor, eliminá %LOCALAPPDATA%\NexoVision y
+quitá las entradas NexoVision/Cam del Administrador de credenciales.
+Revisá también las capturas manuales. Usá solo equipos autorizados.
+Licencia del proyecto en LICENSE y avisos en app/THIRD_PARTY.md.
 
-Copyright (c) 2026 Fabio Romero. Código propio bajo licencia MIT (app/LICENSE).
-Consultá app/THIRD_PARTY.md para las licencias de los demás componentes.
-
-Desinstalar conserva el perfil. Para borrar tus datos, cerrá la aplicación,
-eliminá %LOCALAPPDATA%\NexoVision y quitá las entradas NexoVision/Cam
-del Administrador de credenciales de Windows. Revisá también tus capturas.
-Usá equipos propios o autorizados en una red de confianza.
-
-UNSIGNED RELEASE
-Close RC2 before upgrading. Use F1 for the offline device guide.
-Extract the whole ZIP. Run Setup for a per-user installation, or start
-NexoVision.exe in the portable folder. Both share the same Windows profile
-and include LibVLC. Importing previous settings is optional.
-Click EN to switch languages. Choose Connect, select a profile, enter a
-private IPv4 address, RTSP port and device credentials. Check the channel
-on a recorder. Verify any ONVIF result manually. Never put passwords or
-tokens in the path. Double-click to expand, F11 for video only, Esc to
-return, M to mute. Use authorized devices on a trusted network only.
-Uninstall keeps settings. See app/README.md for instructions.
-Original code is MIT licensed (app/LICENSE). See app/THIRD_PARTY.md
-for third-party notices.
+Windows x64 · Unsigned release
+Close older versions. Run Setup or extract the full portable ZIP to a new
+writable folder and run NexoVision.exe. First launch gets six SHA-256
+verified files from Python, PyPI and VideoLAN (169 MiB). Allow 600 MiB of
+free space. For offline setup see app/README.md. No separate Python or
+VLC install is needed. Click EN or ES to switch languages. Use F1 for
+device guides. Choose Connect, a private IP, RTSP port and a device
+login. Only use authorized equipment. Keep credentials out of paths.
+Profiles survive uninstall. See LICENSE and app/THIRD_PARTY.md.

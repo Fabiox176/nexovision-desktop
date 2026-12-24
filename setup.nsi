@@ -1,18 +1,18 @@
 Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
-!define PRODUCT "NexoVision Desktop 1.0.0"
-!define DEST "$LOCALAPPDATA\Programs\NexoVision-1.0.0"
-!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\NexoVision-1.0.0"
+!define PRODUCT "NexoVision Desktop 1.0.1"
+!define DEST "$LOCALAPPDATA\Programs\NexoVision-1.0.1"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\NexoVision-1.0.1"
 Name "${PRODUCT}"
-OutFile "NexoVision-1.0.0-Setup-x64.exe"
+OutFile "NexoVision-1.0.1-Setup-x64.exe"
 RequestExecutionLevel user
 InstallDir "${DEST}"
 SetCompressor /SOLID zlib
-VIProductVersion "1.0.0.3"
+VIProductVersion "1.0.1.0"
 VIAddVersionKey "ProductName" "NexoVision Desktop"
 VIAddVersionKey "FileDescription" "Instalador de NexoVision Desktop"
-VIAddVersionKey "FileVersion" "1.0.0"
+VIAddVersionKey "FileVersion" "1.0.1"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Fabio Romero"
 !define MUI_ICON "NexoVision.ico"
 !define MUI_UNICON "NexoVision.ico"
@@ -30,15 +30,17 @@ VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 Fabio Romero"
 !insertmacro MUI_UNPAGE_FINISH
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Spanish"
-LangString WelcomeText ${LANG_SPANISH} "Visor RTSP local para Windows x64 con LibVLC integrado. Esta versión se instala solo para tu usuario. Cerrá NexoVision antes de continuar."
-LangString WelcomeText ${LANG_ENGLISH} "Local RTSP viewer for Windows x64 with built-in LibVLC. This version installs for your account only. Close NexoVision before proceeding."
+LangString WelcomeText ${LANG_SPANISH} "Instalación para tu usuario de Windows x64. El primer inicio prepara los componentes desde Internet (169 MiB) o una carpeta downloads local. Cerrá NexoVision antes de continuar."
+LangString WelcomeText ${LANG_ENGLISH} "Per-user installation for Windows x64. First launch prepares components from the Internet (169 MiB) or a local downloads folder. Close NexoVision before proceeding."
 LangString Shortcut ${LANG_SPANISH} "Acceso directo en el escritorio"
 LangString Shortcut ${LANG_ENGLISH} "Desktop shortcut"
-LangString Modules ${LANG_SPANISH} "Visor, motor de video y acceso en Inicio"
-LangString Modules ${LANG_ENGLISH} "Viewer, video engine and Start menu shortcut"
+LangString Modules ${LANG_SPANISH} "Visor y acceso en Inicio"
+LangString Modules ${LANG_ENGLISH} "Viewer and Start menu shortcut"
 
 Function .onInit
-  !insertmacro MUI_LANGDLL_DISPLAY
+  ${IfNot} ${Silent}
+    !insertmacro MUI_LANGDLL_DISPLAY
+  ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "Windows x64 required. Se requiere Windows de 64 bits."
     Abort
@@ -55,7 +57,7 @@ Section "$(Modules)" SEC_APP
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   CreateShortcut "$SMPROGRAMS\${PRODUCT}.lnk" "$INSTDIR\NexoVision.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "${PRODUCT}"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.1"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\NexoVision.exe"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'

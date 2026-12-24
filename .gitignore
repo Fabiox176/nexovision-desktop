@@ -33,3 +33,5 @@ engine/
 *.dll
 *.pyd
 *.whl
+deps/
+.prepare-*/

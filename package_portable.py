@@ -1,6 +1,7 @@
 """Assemble the Windows directory from verified, unmodified upstream archives."""
 import argparse
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
@@ -20,10 +21,11 @@ def extract(archive, out, wanted):
 
 # Avoid including local test media, preferences or scratch files by accident.
 APP_FILES = (
+    "SECURITY.md", "CONTRIBUTING.md", "tests/test_distribution.py",
     "guide.py", "docs/camaras.md", "docs/cameras.md", "tests/test_guide.py",
-    "visual.py", "windows_icon.py", "windows.rc", "setup.nsi", "tests/test_desktop.py",
+    "visual.py", "windows_icon.py", "Launcher.cs", "setup.nsi", "tests/test_desktop.py",
     "tests/smoke_grid.py", "docs/validation.md", "sources.py", "language.py", "discovery.py",
-    "main.py", "config.py", "playback.py", "ui.py", "launcher.c", "package_portable.py",
+    "main.py", "config.py", "playback.py", "ui.py", "package_portable.py",
     "LICENSE", "README.md", "CHANGELOG.md", "checksums.txt", "requirements.txt", ".gitignore", "LEEME.txt",
     "tests/__init__.py", "tests/test_core.py", "tests/smoke_video.py", "tests/test_audit.py",
     "tests/benchmark.py", "licenses/GPL-3.txt", "licenses/LGPL-3.txt",
@@ -38,18 +40,18 @@ def copy_app(root, app):
         shutil.copy2(root / name, target)
 
 
-def build(cache, out, zig):
+def assemble(cache, out):
+    """Create private dependencies in a fresh directory, never in the release payload."""
     if out.exists():
-        raise FileExistsError("Usá una carpeta nueva para la salida.")
+        raise FileExistsError(out)
     runtime = out / "runtime"
-    app = out / "app"
-    app.mkdir(parents=True)
     for row in (ROOT / "checksums.txt").read_text().splitlines():
-        digest, name = row.split()
+        digest, url = row.split()
+        name = url.rsplit("/", 1)[1]
         if sha256((cache / name).read_bytes()).hexdigest() != digest:
             raise ValueError(name)
     extract(cache / "python-3.12.10-embed-amd64.zip", runtime, lambda f: True)
-    (runtime / "python312._pth").write_text("python312.zip\n.\n../app\nimport site\n", encoding="ascii")
+    (runtime / "python312._pth").write_text("python312.zip\n.\n../../app\nimport site\n", encoding="ascii")
     for wheel in ("PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
                   "shiboken6-6.8.3-cp39-abi3-win_amd64.whl"):
         def required(f):
@@ -83,16 +85,27 @@ def build(cache, out, zig):
     for plugin in ("access/liblive555", "codec/libavcodec", "keystore/libmemory_keystore"):
         if not (engine / "plugins" / (plugin + "_plugin.dll")).is_file():
             raise FileNotFoundError(plugin)
+
+
+def build(out, compiler):
+    if out.exists():
+        raise FileExistsError(out)
+    app = out / "app"
+    app.mkdir(parents=True)
     copy_app(ROOT, app)
-    shutil.copy2(ROOT / "LEEME.txt", out)
+    for name in ("LEEME.txt", "LICENSE"):
+        shutil.copy2(ROOT / name, out)
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
         make_icon(work)
-        shutil.copy2(ROOT / "windows.rc", work)
-        subprocess.run([zig, "rc", "windows.rc", "app.res"], cwd=work, check=True)
-        subprocess.run([zig, "cc", "-target", "x86_64-windows-gnu", "-O2", "-s", "-municode",
-                        "-Wl,--subsystem,windows", str(ROOT / "launcher.c"), str(work / "app.res"),
-                        "-luser32", "-o", str(out / "NexoVision.exe")], check=True)
+        subprocess.run([compiler, "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
+                        "/codepage:65001", "/win32icon:NexoVision.ico",
+                        "/reference:System.IO.Compression.FileSystem.dll",
+                        "/reference:System.IO.Compression.dll", "/reference:System.Windows.Forms.dll",
+                        "/reference:System.Drawing.dll",
+                        "/resource:" + str(ROOT / "checksums.txt") + ",archives",
+                        "/out:" + str(out / "NexoVision.exe"), str(ROOT / "Launcher.cs")],
+                       cwd=work, check=True)
 
 
 def make_icon(work):
@@ -100,7 +113,7 @@ def make_icon(work):
                     str(work / "NexoVision.ico")], check=True)
 
 
-def build_installer(out, makensis):
+def build_installer(out, makensis, cache):
     # Work on a private copy of a fresh build and delete only listed files on uninstall.
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
@@ -108,11 +121,15 @@ def build_installer(out, makensis):
         shutil.copytree(out, payload)
         make_icon(work)
         shutil.copy2(ROOT / "setup.nsi", work)
-        files = sorted(payload.rglob("*"), key=lambda p: len(p.parts), reverse=True)
+        # Compute a precise uninstall list without including the libraries in Setup.
+        reference = work / "reference"
+        assemble(cache, reference / "deps")
+        files = [item.relative_to(base) for base in (payload, reference) for item in base.rglob("*")]
+        files.sort(key=lambda p: (-len(p.parts), p.as_posix()))
         with (work / "remove-files.nsh").open("w", encoding="utf-8") as script:
             for item in files:
-                relative = str(item.relative_to(payload)).replace("/", chr(92))
-                action = "RMDir" if item.is_dir() else "Delete"
+                relative = str(item).replace("/", chr(92))
+                action = "RMDir" if (payload / item).is_dir() or (reference / item).is_dir() else "Delete"
                 print(f'{action} "$INSTDIR{chr(92)}{relative}"', file=script)
         subprocess.run([makensis, "-V2", "setup.nsi"], cwd=work, check=True)
         installer, = work.glob("*-Setup-x64.exe")
@@ -123,9 +140,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("downloads", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--zig", default="zig")
+    parser.add_argument("--compiler", default=str(Path(os.environ.get("WINDIR", "C:/Windows"))
+                        / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"))
     parser.add_argument("--makensis", help="NSIS 3 compiler, optional")
+    parser.add_argument("--assemble", action="store_true", help="Prepare local dependencies only")
     opts = parser.parse_args()
-    build(opts.downloads, opts.output, opts.zig)
-    if opts.makensis:
-        build_installer(opts.output, opts.makensis)
+    output = opts.output.resolve()
+    if opts.assemble:
+        assemble(opts.downloads, output)
+    else:
+        build(output, opts.compiler)
+        if opts.makensis:
+            build_installer(output, opts.makensis, opts.downloads)

@@ -1,0 +1,21 @@
+name: Propuesta de mejora
+description: Proponé una mejora o un perfil de cámara.
+title: "[Mejora] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema querés resolver?
+      description: Incluí un caso de uso sin datos personales ni de tu red.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: ¿Qué debería pasar y cómo lo comprobarías?
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Enlace público al manual del fabricante si corresponde
