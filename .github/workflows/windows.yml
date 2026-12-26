@@ -35,7 +35,7 @@ jobs:
           & $nsis /VERSION
           python -B download.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python -B package_portable.py downloads dist/NexoVision-1.0.1 --makensis "$nsis"
+          python -B package_portable.py downloads dist/NexoVision-1.1.0 --makensis "$nsis"
       - name: Validate both packages, offline recovery, video and uninstallation
         run: |
           $ffmpeg = python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
@@ -53,7 +53,7 @@ jobs:
 
   publish:
     needs: viewer
-    if: github.repository == 'Fabiox176/nexovision-desktop' && github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[publish v1.0.1]')
+    if: github.repository == 'Fabiox176/nexovision-desktop' && github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[publish v1.1.0]')
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     permissions:
@@ -73,19 +73,19 @@ jobs:
         run: |
           set -euo pipefail
           cd verified
-          files=(NexoVision-1.0.1-Portable-x64.zip NexoVision-1.0.1-Setup-x64.exe)
+          files=(NexoVision-1.1.0-Portable-x64.zip NexoVision-1.1.0-Setup-x64.exe)
           test "$(sha256sum "${files[@]}")" = "$(cat SHA256SUMS.txt)"
           sha256sum --check --strict SHA256SUMS.txt
-          gh release create v1.0.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title 'NexoVision Desktop v1.0.1' --notes-file ../docs/release-1.0.1.md \
+          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title 'NexoVision Desktop v1.1.0' --notes-file ../docs/release-1.1.0.md \
             --latest "${files[@]}" SHA256SUMS.txt
-          gh release view v1.0.1 --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets \
+          gh release view v1.1.0 --repo "$GITHUB_REPOSITORY" --json url,isDraft,isPrerelease,assets \
             --jq '{url,isDraft,isPrerelease,files:[.assets[].name]}'
           mkdir ../published
           cd ../published
           for name in "${files[@]}" SHA256SUMS.txt; do
             curl --fail --silent --show-error --location --retry 4 --retry-all-errors \
-              -o "$name" "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.1/$name"
+              -o "$name" "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.1.0/$name"
             cmp "$name" "../verified/$name"
           done
           sha256sum --check --strict SHA256SUMS.txt

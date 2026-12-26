@@ -5,6 +5,11 @@ import sys
 
 def main():
     if sys.platform == "win32":
+        video = Path(sys.executable).resolve().parent.parent / "video"
+        if video.is_dir():
+            os.chdir(video)
+            os.environ["PATH"] = str(video) + os.pathsep + os.environ["PATH"]
+        os.environ["NO_PROXY"] = os.environ["no_proxy"] = "*"
         plugins = Path(sys.executable).parent / "PySide6" / "plugins"
         if plugins.exists():
             os.environ["QT_PLUGIN_PATH"] = str(plugins)

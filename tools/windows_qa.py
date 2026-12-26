@@ -7,7 +7,7 @@ import subprocess
 import time
 from zipfile import ZipFile, ZIP_DEFLATED
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 NAME = "NexoVision-" + VERSION
 ROOT = Path.cwd()
 OUT = ROOT / "dist"
@@ -73,6 +73,15 @@ def smoke(folder, mode):
     env["QT_QPA_PLATFORM_PLUGIN_PATH"] = str(runtime / "PySide6/plugins/platforms")
     py = runtime / "python.exe"
     run(py, "-B", "-c", "import win32cred, guide; assert len(guide.chapters('es')) == 8", env=env)
+    env["PATH"] = str(folder / "deps/video") + os.pathsep + env["PATH"]
+    env["NV_MEDIA_TEST"] = "1"
+    # Load only tests shipped in this exact package, including the media test.
+    run(py, "-B", "-c",
+        "import unittest,sys,pathlib,tests; "
+        "root=pathlib.Path(tests.__file__).parent; "
+        "suite=unittest.defaultTestLoader.discover(str(root),top_level_dir=str(root.parent)); "
+        "r=unittest.TextTestRunner().run(suite); "
+        "sys.exit(0 if r.wasSuccessful() and not r.skipped and r.testsRun >= 88 else 1)", env=env)
     run(py, "-B", "-m", "tests.smoke_" + mode, ROOT / "a.mp4", ROOT / "b.mp4", env=env)
 
 

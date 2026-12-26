@@ -21,6 +21,8 @@ def extract(archive, out, wanted):
 
 # Avoid including local test media, preferences or scratch files by accident.
 APP_FILES = (
+    "tests/recording_cycles.py", "docs/grabaciones-demo.png",
+    "history.py", "recordings.py", "tests/test_recordings.py", "docs/playback.md",
     "SECURITY.md", "CONTRIBUTING.md", "tests/test_distribution.py",
     "guide.py", "docs/camaras.md", "docs/cameras.md", "tests/test_guide.py",
     "visual.py", "windows_icon.py", "Launcher.cs", "setup.nsi", "tests/test_desktop.py",
@@ -71,6 +73,24 @@ def assemble(cache, out):
                   "win32/_win32sysloader.pyd", "win32/lib/pywintypes.py", "win32/license.txt"):
             name = "pywin32-license.txt" if f.endswith(".txt") else Path(f).name
             (runtime / name).write_bytes(z.read(f))
+    # The first six archives are the base runtime and live viewer.
+    for row in (ROOT / "checksums.txt").read_text().splitlines()[6:]:
+        archive = cache / row.split()[1].rsplit("/",1)[1]
+        if archive.suffix == ".whl":
+            with ZipFile(archive) as package:
+                if any(".data/" in name or name.endswith(".pth") for name in package.namelist()):
+                    raise ValueError("Unexpected install step")
+                package.extractall(runtime)
+        elif archive.name == "ffmpeg-9.1-essentials_build.zip":
+            video = out / "video"
+            video.mkdir()
+            with ZipFile(archive) as package:
+                for exe in ("ffmpeg.exe", "ffprobe.exe"):
+                    with package.open("ffmpeg-9.1-essentials_build/bin/" + exe) as src:
+                        with (video/exe).open("wb") as dst:
+                            shutil.copyfileobj(src,dst)
+        else:
+            raise ValueError(archive.name)
     engine = out / "engine"
     with ZipFile(cache / "vlc-3.0.24-win64.zip") as z:
         for item in z.namelist():

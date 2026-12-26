@@ -1,5 +1,14 @@
 # Bitácora de NexoVision Desktop
 
+## 1.1.0 · 26 de diciembre de 2026
+
+- Se integran consultas por cámara y fecha, línea de tiempo, reproducción con controles y exportación MP4 para Tapo.
+- Cada descarga se limita a un intervalo de hasta 180 segundos porque PyTapo mantiene el video en memoria. Las copias de reproducción son temporales.
+- El acceso opcional en WinCred se separa del usuario local RTSP y requiere confirmación del destino.
+- Las otras marcas mantienen la visualización en vivo. Se conserva el perfil de 1.0.1.
+- Al retirar el último panel Tapo de una IP se intenta borrar su credencial de grabaciones. Se descartan transferencias incompletas y se limita el tamaño de las respuestas del historial.
+- Se inicia el mantenimiento de 1.1.x. Se priorizan seguridad, regresiones y compatibilidad. Los ejecutables se publican sin firma Authenticode.
+
 ## 1.0.1 · 23 de diciembre de 2026
 
 - Se publican un instalador por usuario y un portable para Windows x64, junto con sus sumas SHA-256. El código y la documentación propios incluyen la [licencia MIT](LICENSE) a nombre de Fabio Romero.

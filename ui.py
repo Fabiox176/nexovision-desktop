@@ -336,6 +336,8 @@ class Panel(QFrame):
     def options(self):
         menu = QMenu(self)
         menu.addAction(tr("Configurar cámara"), self.configure)
+        if self.cam.profile == "tapo" and self.cam.ip:
+            menu.addAction(tr("Grabaciones", "Recordings"), lambda: self.owner.history(self))
         details = menu.addAction(tr("Diagnóstico"), self.diagnose)
         details.setEnabled(not self.removing)
         menu.addSeparator()
@@ -464,10 +466,12 @@ class Panel(QFrame):
                     and self.worker.login is self.login and not self.owner.closing):
                 # Clear before any modal dialog can re-enter tick().
                 self.needs_save = False
+                prior = self.owner.cameras[self.index]
                 warning = config.persist_verified(self.owner.cameras, self.index,
                                                   self.candidate, self.login, self.owner.vault)
                 if self.owner.cameras[self.index] is self.candidate:
                     self.candidate = None
+                    self.owner.retire_recording_login(prior)
                 if warning:
                     QMessageBox.warning(self, tr("Preferencias"), warning)
 
@@ -533,6 +537,8 @@ class Window(QWidget):
         super().__init__()
         self.vlc, self.cameras = vlc, cameras
         self.vault, self.factory = vault or Vault(), factory
+        from recordings import RecordingVault
+        self.recording_vault = RecordingVault()
         self.focused = None
         self.cinema = self.closing = False
         self.retiring = []
@@ -560,6 +566,8 @@ class Window(QWidget):
         top.addSpacing(12)
         self.help_button = button(tr("Guía", "Guide"), lambda: open_guide(self))
         self.help_button.setToolTip("F1")
+        self.recordings = button(tr("Grabaciones", "Recordings"), lambda: self.history())
+        top.addWidget(self.recordings)
         top.addWidget(self.help_button)
         self.guide_shortcut = QShortcut(QKeySequence("F1"), self)
         self.guide_shortcut.activated.connect(lambda: open_guide(self))
@@ -601,9 +609,22 @@ class Window(QWidget):
         self.timer.start(40)
         self.tick()
 
+    def history(self, selected=None):
+        from history import History, eligible
+        panels = [p for p in self.active() if eligible(p)]
+        if not panels or (selected and selected not in panels):
+            QMessageBox.information(self, tr("Grabaciones","Recordings"),
+                tr("Configurá y verificá una cámara con el perfil TP-Link Tapo.",
+                   "Configure and verify a camera using the TP-Link Tapo profile."))
+            return
+        view = History(self, panels, selected)
+        view.exec()
+        view.deleteLater()
+
     def switch_language(self):
         language.toggle()
         self.help_button.setText(tr("Guía", "Guide"))
+        self.recordings.setText(tr("Grabaciones", "Recordings"))
         self.lang.setText("EN" if language.current == "es" else "ES")
         self.add.setText(tr("Agregar cámara"))
         self.local.setText(tr("Red local"))
@@ -703,6 +724,14 @@ class Window(QWidget):
         if len(self.active()) > 2 and not self.isMaximized():
             self.resize(self.width(), min(self.screen().availableGeometry().height()-64, 830))
 
+    def retire_recording_login(self, old):
+        try:
+            self.recording_vault.retire(old, self.cameras)
+        except Exception:
+            QMessageBox.warning(self, tr("Credenciales"), tr(
+                "Windows no pudo quitar la clave anterior de grabaciones. Revisá NexoVision/Playback/Tapo en el Administrador de credenciales.",
+                "Windows could not remove the old recording login. Check NexoVision/Playback/Tapo in Credential Manager."))
+
     def remove(self, panel):
         if self.closing or panel not in self.active() or len(self.active()) < 2:
             return
@@ -731,6 +760,7 @@ class Window(QWidget):
         panel.hide()
         panel.deleteLater()
         self.panels[index] = Panel(self, index)
+        self.retire_recording_login(old)
         if self.focused is not None:
             self.restore()
         self.reflow()

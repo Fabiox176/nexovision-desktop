@@ -19,10 +19,10 @@ class DistributionTests(unittest.TestCase):
             self.assertRegex(digest, r'^[0-9a-f]{64}$')
             source = urlsplit(url)
             self.assertEqual(source.scheme, 'https')
-            self.assertIn(source.netloc, {'www.python.org', 'files.pythonhosted.org', 'download.videolan.org'})
+            self.assertIn(source.netloc, {'www.python.org', 'files.pythonhosted.org', 'download.videolan.org', 'github.com'})
             self.assertFalse(source.query or source.fragment)
             names.add(Path(source.path).name)
-        self.assertEqual((len(rows), len(names)), (6, 6))
+        self.assertEqual((len(rows), len(names)), (33, 33))
 
     def test_tampered_archive_rejected_before_extraction(self):
         with TemporaryDirectory() as folder:

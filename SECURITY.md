@@ -13,5 +13,7 @@ Contactá al mantenedor en privado mediante el [contacto publicado en su perfil]
 - Los nombres, direcciones y rutas se guardan en texto claro. Ingresá las contraseñas únicamente en el campo de acceso. Usá cuentas locales con permiso de visualización. El almacén de Windows está vinculado a tu sesión.
 - Protegé las capturas y la carpeta del programa. Evitá directorios en los que otras personas puedan reemplazar el ejecutable, scripts o bibliotecas.
 - Los binarios de esta versión no tienen firma Authenticode. Compará el SHA-256 de cada archivo con el publicado en la release oficial. Un hash verifica igualdad de bytes, no la identidad del editor. Si falla, descartá el archivo.
-- Al preparar componentes, el lanzador usa archivos locales de `downloads` o solicita permiso para obtener los faltantes por HTTPS. Verifica las seis sumas antes de extraer. La aplicación no necesita enviar datos de cámaras a los proveedores.
+- Al preparar componentes, el lanzador usa archivos locales de `downloads` o solicita permiso para obtener los faltantes por HTTPS. Verifica las 33 sumas antes de extraer. La aplicación no necesita enviar datos de cámaras a los proveedores.
 - La desinstalación conserva el perfil y las capturas personales. [LEEME.txt](LEEME.txt) explica la limpieza manual.
+
+El acceso a grabaciones requiere consentimiento y una clave de TP-Link ID. Consultá la [guía de privacidad, limpieza y credenciales](docs/playback.md).

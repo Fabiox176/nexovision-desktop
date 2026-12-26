@@ -71,6 +71,7 @@ class Desktop(unittest.TestCase):
     def setUp(self):
         self.vault = Mock()
         self.w = Window(None, [OLD, OTHER], self.vault, factory=FakeWorker)
+        self.w.recording_vault = Mock()
         self.w.show()
         self.app.processEvents()
         save = patch("config.save")

@@ -1,11 +1,11 @@
-NexoVision Desktop 1.0.1   |   Windows x64   |   ES / EN
+NexoVision Desktop 1.1.0   |   Windows x64   |   ES / EN
 Copyright (c) 2026 Fabio Romero · MIT · Sin firma Authenticode
 
 1. Cerrá versiones anteriores. Usá el instalador para tu usuario o extraé
    el ZIP portable completo en una carpeta nueva con permisos de escritura.
    En el segundo caso abrí NexoVision.exe. No muevas archivos sueltos.
-2. La primera vez, aceptá preparar los componentes (169 MiB) desde Python,
-   PyPI y VideoLAN. Se comprueban con SHA-256. Dejá 600 MiB libres.
+2. La primera vez, aceptá preparar los componentes (291 MiB) desde Python,
+   PyPI, VideoLAN y GitHub. Se comprueban con SHA-256. Dejá 1.5 GiB libres.
    No hace falta instalar Python ni VLC por separado. Una vez preparado,
    el visor funciona en la red local sin Internet.
 3. Si la PC está desconectada, usá la carpeta downloads descrita en
@@ -19,19 +19,26 @@ Copyright (c) 2026 Fabio Romero · MIT · Sin firma Authenticode
    Esc vuelve a la grilla, F11 muestra solo video y M silencia.
    El menú de cada panel permite consultar el diagnóstico.
 
+6. Para consultar una microSD, pulsá Grabaciones. Verificá la IP de tu
+   Tapo, elegí una fecha y usá la contraseña de TP-Link ID. Elegí un
+   tramo y pulsá Reproducir evento. Exportar MP4 guarda una copia.
+   Guía completa en app/docs/playback.md. Conservá la versión 1.0.1.
+
 El perfil es compartido entre versiones de NexoVision y se conserva al
 desinstalar. La importación de TapoVision es opcional. Si querés quitar
 todos tus datos, cerrá el visor, eliminá %LOCALAPPDATA%\NexoVision y
-quitá las entradas NexoVision/Cam del Administrador de credenciales.
+quitá las entradas NexoVision/Cam y NexoVision/Playback/Tapo del Administrador de credenciales.
 Revisá también las capturas manuales. Usá solo equipos autorizados.
 Licencia del proyecto en LICENSE y avisos en app/THIRD_PARTY.md.
 
 Windows x64 · Unsigned release
 Close older versions. Run Setup or extract the full portable ZIP to a new
-writable folder and run NexoVision.exe. First launch gets six SHA-256
-verified files from Python, PyPI and VideoLAN (169 MiB). Allow 600 MiB of
+writable folder and run NexoVision.exe. First launch gets 33 SHA-256
+verified files from Python, PyPI, VideoLAN and GitHub (291 MiB). Allow 1.5 GiB of
 free space. For offline setup see app/README.md. No separate Python or
 VLC install is needed. Click EN or ES to switch languages. Use F1 for
 device guides. Choose Connect, a private IP, RTSP port and a device
 login. Only use authorized equipment. Keep credentials out of paths.
 Profiles survive uninstall. See LICENSE and app/THIRD_PARTY.md.
+
+For Tapo microSD playback, read app/docs/playback.md.

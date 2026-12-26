@@ -15,11 +15,11 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("NexoVision Desktop")]
 [assembly: AssemblyProduct("NexoVision Desktop")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Fabio Romero")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyInformationalVersion("1.1.0")]
 
 internal static class Launcher {
-    const string Title = "NexoVision Desktop 1.0.1";
+    const string Title = "NexoVision Desktop 1.1.0";
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     static readonly string App = Path.Combine(Root, "app");
     static readonly string Deps = Path.Combine(Root, "deps");
@@ -31,7 +31,7 @@ internal static class Launcher {
         for (int attempt = 1; ; attempt++) {
             try {
                 var req = (HttpWebRequest)WebRequest.Create(address);
-                req.UserAgent = "NexoVision/1.0.1";
+                req.UserAgent = "NexoVision/1.1.0";
                 req.Timeout = 60000;
                 req.ReadWriteTimeout = 60000;
                 using (var response = req.GetResponse()) {
@@ -42,7 +42,7 @@ internal static class Launcher {
                         var buffer = new byte[65536];
                         int count;
                         while ((count = input.Read(buffer, 0, buffer.Length)) > 0) {
-                            if (output.Length + count > 100 * 1024 * 1024)
+                            if (output.Length + count > 160 * 1024 * 1024)
                                 throw new InvalidDataException("Size limit");
                             output.Write(buffer, 0, count);
                         }
@@ -87,10 +87,10 @@ internal static class Launcher {
                             throw new InvalidDataException(T("SHA-256 incorrecto. Descartá el archivo y volvé a descargarlo.", "SHA-256 mismatch. Discard the file and download it again."));
                     }
                 }
-                if (index != 6) throw new InvalidDataException("Manifest");
+                if (index != 33) throw new InvalidDataException("Manifest");
             }
             step = T("Preparando motor de video", "Preparing video engine");
-            status(6, step);
+            status(33, step);
             ZipFile.ExtractToDirectory(Path.Combine(cache, "python-3.12.10-embed-amd64.zip"), python);
             var cmd = new ProcessStartInfo(Path.Combine(python,"python.exe"),
                 "-B " + Quote(Path.Combine(App,"package_portable.py")) + " " +
@@ -126,14 +126,14 @@ internal static class Launcher {
                 Text=T("Preparando NexoVision", "Preparing NexoVision") };
             var detail = new Label { Left=23, Top=60, Width=500, Height=31, ForeColor=Color.White,
                                      AutoEllipsis=true };
-            var bar = new ProgressBar { Left=24, Top=99, Width=490, Maximum=7, Height=12 };
+            var bar = new ProgressBar { Left=24, Top=99, Width=490, Maximum=34, Height=12 };
             dialog.Controls.AddRange(new Control[]{heading,detail,bar});
             Exception failure = null;
             dialog.Shown += async delegate {
                 try {
                     await Task.Run(() => Prepare(false, (i,s) => dialog.Invoke(new Action(() => {
                         bar.Value = i;
-                        detail.Text = (i+1) + " / 7    " + s;
+                        detail.Text = (i+1) + " / 34    " + s;
                     }))));
                 } catch (Exception e) { failure = e; }
                 dialog.Close();
@@ -149,7 +149,7 @@ internal static class Launcher {
         bool batch = offline || (args.Length == 1 && args[0] == "--prepare");
         try {
             if (!File.Exists(Path.Combine(App,"main.py"))) throw new IOException("app/main.py");
-            using (var mutex = new Mutex(false, @"Local\NexoVision.Prepare.1.0.1")) {
+            using (var mutex = new Mutex(false, @"Local\NexoVision.Prepare.1.1.0")) {
                 try {
                     if (!mutex.WaitOne(0)) throw new IOException(T("Preparación en curso", "Setup in progress"));
                 } catch (AbandonedMutexException) {}
@@ -158,8 +158,8 @@ internal static class Launcher {
                         if (batch) Prepare(offline, (i,s) => {});
                         else {
                             Application.EnableVisualStyles();
-                            var text = T("Primer inicio. Se necesitan seis componentes de Python, PyPI y VideoLAN (169 MiB). Se usarán los archivos de la carpeta downloads si están disponibles. Se verificará cada archivo antes de usarlo.\n\n¿Preparar ahora y descargar lo que falte?",
-                                "First start requires six components from Python, PyPI and VideoLAN (169 MiB). Local files in downloads take priority. Each file will be verified.\n\nPrepare now and download missing files?");
+                            var text = T("Primer inicio. Se necesitan 33 componentes de Python, PyPI, VideoLAN y GitHub (291 MiB). Se usarán los archivos de la carpeta downloads si están disponibles. Se verificará cada archivo antes de usarlo.\n\n¿Preparar ahora y descargar lo que falte?",
+                                "First start requires 33 components from Python, PyPI, VideoLAN and GitHub (291 MiB). Local files in downloads take priority. Each file will be verified.\n\nPrepare now and download missing files?");
                             if (MessageBox.Show(text, Title, MessageBoxButtons.YesNo,
                                 MessageBoxIcon.Information) != DialogResult.Yes) return 1;
                             ProgressWindow();

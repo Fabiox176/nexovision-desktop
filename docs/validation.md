@@ -1,5 +1,18 @@
 # Validación de NexoVision Desktop
 
+## 1.1.0 · Grabaciones y paquetes para Windows
+
+| Entorno | Evidencia y alcance |
+| --- | --- |
+| Dos Tapo C310 con microSD y detección de movimiento | En el laboratorio 0.2 se confirmó consulta, descarga, reproducción externa con audio y horarios coincidentes con Tapo. En Windows se confirmó el funcionamiento de la versión integrada 1.1.0-rc.1. No hubo una verificación física individual de todos los controles de la versión final. |
+| Linux con Qt sin pantalla, LibVLC, FFmpeg y FFprobe | 88 pruebas superadas con `NV_MEDIA_TEST=1 python -B -m unittest discover -v`. Se simulan los dispositivos y el almacén de credenciales. |
+| Ciclos de reproducción local | 40 aperturas y cierres con un MP4 sintético, al menos 15 cuadros distintos por ciclo y comprobación del cierre del reproductor y borrado del directorio temporal. Pico de memoria residente del proceso de 221,3 MiB en esta ejecución. No mide descargas reales ni uso prolongado. |
+| Windows Server 2022 | El [flujo de publicación](../.github/workflows/windows.yml) exige comprobar los dos [paquetes](../tools/windows_qa.py), incluidas las pruebas con video, antes de publicar. [Ejecuciones en GitHub Actions](https://github.com/Fabiox176/nexovision-desktop/actions/workflows/windows.yml). |
+
+Para repetir los ciclos en Linux, usá `QT_QPA_PLATFORM=offscreen python -B -m tests.recording_cycles video.mp4 40` con un MP4 de prueba de varios segundos. La salida indica ciclo, segundos acumulados, memoria residente y máximo en MiB.
+
+La regresión sintética se ejecuta con `NV_MEDIA_TEST=1`, Qt en modo offscreen, FFmpeg, FFprobe y LibVLC disponibles. Cubre autenticación simulada, separación de claves, cambio de cámara, calendario, reproducción de un evento sintético con pista de audio, pausa, velocidad, salto, exportación y limpieza. No comprueba que un usuario escuche el audio por sus parlantes.
+
 ## 1.0.1 · Distribución para Windows x64
 
 En la [prueba previa en Windows Server 2022](https://github.com/Fabiox176/nexovision-desktop/actions/runs/51491716130) pasaron 70 pruebas unitarias. El [flujo de publicación](../.github/workflows/windows.yml) repite la construcción y los controles sobre los archivos que se distribuyen. [Código de las verificaciones](../tools/windows_qa.py).

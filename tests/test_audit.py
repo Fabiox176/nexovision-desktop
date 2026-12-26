@@ -155,6 +155,7 @@ class PanelFlow(unittest.TestCase):
     def setUp(self):
         self.vault = Mock()
         self.w = Window(None, [OLD, OTHER], vault=self.vault, factory=FakeWorker)
+        self.w.recording_vault = Mock()
         self.panel = self.w.panels[0]
         save = patch("config.save")
         self.save = save.start()

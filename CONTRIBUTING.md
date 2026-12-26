@@ -1,5 +1,7 @@
 # Colaborar con NexoVision Desktop
 
+**Mantenimiento de 1.1.x** · Priorizamos errores reproducibles, seguridad y compatibilidad de las funciones actuales. El desarrollo de nuevas funciones queda en pausa.
+
 1. Revisá los [issues abiertos](https://github.com/Fabiox176/nexovision-desktop/issues) y la [guía por fabricante](docs/camaras.md). Para problemas de seguridad seguí [SECURITY.md](SECURITY.md).
 2. Trabajá en una rama de tu fork a partir de `main`. Usá el entorno de Python 3.12 del [README](README.md).
 3. Mantené el cambio acotado. Para una corrección agregá una prueba de regresión. Para un perfil nuevo aportá una referencia oficial, rutas sintéticas y ejemplos en español e inglés. Separá resultados de laboratorio de pruebas con hardware real.
